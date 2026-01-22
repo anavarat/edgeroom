@@ -3,7 +3,7 @@ import type { Bindings } from "../types";
 
 import { IncidentTriggerSchema, IncidentCreateSchema, IncidentUpdateSchema } from "@edgeroom/shared";
 
-import { errorResponse, zodIssues } from "../utils/http";
+import { errorResponse, successResponse, zodIssues } from "../utils/http";
 import { parseLimit, parseOffset } from "../utils/request";
 
 import { triggerIncident, listIncidents, getIncidentByKey, updateIncidentStatus } from "../services/incidentsService";
@@ -21,7 +21,7 @@ export async function listIncidentsHandler(c: Ctx) {
   const offset = parseOffset(c.req.query("offset"), 0, 0);
 
   const incidents = await listIncidents(c.env, limit, offset);
-  return c.json({ incidents, limit, offset });
+  return successResponse(c, { incidents, limit, offset });
 }
 
 /**
@@ -34,7 +34,7 @@ export async function getIncidentDetailHandler(c: Ctx) {
   const detail = await getIncidentByKey(c.env, incidentKey);
   if (!detail) return errorResponse(c, 404, "NOT_FOUND", "Incident not found");
 
-  return c.json(detail);
+  return successResponse(c, detail);
 }
 
 /**
@@ -58,7 +58,8 @@ export async function triggerIncidentHandler(c: Ctx) {
   }
 
   if (result.created) {
-    return c.json(
+    return successResponse(
+      c,
       {
         created: true,
         incidentKey: parsed.data.incidentKey,
@@ -69,14 +70,11 @@ export async function triggerIncidentHandler(c: Ctx) {
     );
   }
 
-  return c.json(
-    {
-      created: false,
-      incidentKey: parsed.data.incidentKey,
-      room,
-    },
-    200
-  );
+  return successResponse(c, {
+    created: false,
+    incidentKey: parsed.data.incidentKey,
+    room,
+  });
 }
 
 /**
@@ -112,7 +110,8 @@ export async function createIncidentHandler(c: Ctx) {
     return errorResponse(c, 500, "INTERNAL_ERROR", "Room not found for incident");
   }
 
-  return c.json(
+  return successResponse(
+    c,
     {
       created: true,
       incidentKey,
@@ -139,5 +138,5 @@ export async function updateIncidentHandler(c: Ctx) {
   const updated = await updateIncidentStatus(c.env, incidentKey, parsed.data.status);
   if (!updated) return errorResponse(c, 404, "NOT_FOUND", "Incident not found");
 
-  return c.json(updated);
+  return successResponse(c, updated);
 }

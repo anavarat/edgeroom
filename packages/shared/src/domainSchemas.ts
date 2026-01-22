@@ -1,3 +1,4 @@
+// @edgeroom/shared/domainSchemas.ts
 import { z } from "zod";
 import { PresenceSchema } from "./schemas";
 

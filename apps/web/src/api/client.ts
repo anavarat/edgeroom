@@ -5,6 +5,9 @@ export type ApiError = {
   details?: unknown;
 };
 
+type ApiSuccess<T> = { success: true; data: T };
+type ApiFailure = { success: false; error: ApiError };
+
 export class HttpError extends Error {
   status: number;
   body?: unknown;
@@ -41,8 +44,8 @@ export async function requestJson<T>(
     ...init,
   });
 
+  const body = await parseJsonSafely(response);
   if (!response.ok) {
-    const body = await parseJsonSafely(response);
     const message =
       typeof body === "object" && body && "error" in body
         ? String((body as { error?: ApiError }).error?.message ?? "Request failed")
@@ -50,5 +53,11 @@ export async function requestJson<T>(
     throw new HttpError(response.status, message, body);
   }
 
-  return (await response.json()) as T;
+  if (typeof body === "object" && body && "success" in body) {
+    const envelope = body as ApiSuccess<T> | ApiFailure;
+    if (envelope.success) return envelope.data;
+    throw new HttpError(500, envelope.error.message, envelope);
+  }
+
+  return body as T;
 }

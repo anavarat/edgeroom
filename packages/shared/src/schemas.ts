@@ -50,9 +50,3 @@ export const CreateChatMessageSchema = z.object({
   message: z.string().min(1).max(4000),
   createdBy: PresenceSchema,
 });
-
-
-export const WsHelloSchema = z.object({
-  kind: z.literal("hello"),
-  user: PresenceSchema,
-});
