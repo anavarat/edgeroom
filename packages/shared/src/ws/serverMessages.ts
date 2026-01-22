@@ -42,5 +42,3 @@ export const WsServerMessageSchema = z.discriminatedUnion("kind", [
   ChatMessageMsgSchema,
   ErrorMsgSchema,
 ]);
-
-export type WsServerMessage = z.infer<typeof WsServerMessageSchema>;
