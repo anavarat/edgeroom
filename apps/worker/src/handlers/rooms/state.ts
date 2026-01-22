@@ -4,7 +4,6 @@ import { listEvents } from "../../services/eventsService";
 import { listTasks } from "../../services/tasksService";
 import { listMessages } from "../../services/messagesService";
 import type { Ctx } from "./helpers";
-import { successResponse } from "../../utils/http";
 import { requireRoom } from "./helpers";
 
 /**
@@ -27,5 +26,5 @@ export async function getRoomStateHandler(c: Ctx) {
     listMessages(c.env, roomId, safeMessagesLimit),
   ]);
 
-  return successResponse(c, { room: r.room, events, tasks, messages });
+  return c.json({ room: r.room, events, tasks, messages });
 }

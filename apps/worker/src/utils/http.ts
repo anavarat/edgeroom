@@ -19,7 +19,6 @@ export function errorResponse(
 ) {
   return c.json(
     {
-      success: false,
       error: {
         code,
         message,
@@ -28,14 +27,6 @@ export function errorResponse(
     },
     { status }
   );
-}
-
-export function successResponse<T>(
-  c: Context,
-  data: T,
-  status: ContentfulStatusCode = 200
-) {
-  return c.json({ success: true, data }, { status });
 }
 
 export function zodIssues(err: ZodError) {

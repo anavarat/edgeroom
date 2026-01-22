@@ -16,7 +16,6 @@ import {
 } from "./schemas";
 import { WsHelloSchema } from "./ws/clientMessages";
 import { WsServerMessageSchema } from "./ws/serverMessages";
-import { ErrorEnvelopeSchema } from "./envelope";
 
 export type Presence = z.infer<typeof PresenceSchema>;
 export type Room = z.infer<typeof RoomSchema>;
@@ -34,15 +33,12 @@ export type IncidentStatus = z.infer<typeof IncidentStatusSchema>;
 export type IncidentUpdateInput = z.infer<typeof IncidentUpdateSchema>;
 export type CreateChatMessageInput = z.infer<typeof CreateChatMessageSchema>;
 
-export type ErrorEnvelope = z.infer<typeof ErrorEnvelopeSchema>;
-export type SuccessEnvelope<T> = { success: true; data: T };
 
 export type WsClientHello = z.infer<typeof WsHelloSchema>;
 export type WsServerMessage = z.infer<typeof WsServerMessageSchema>;
 
 
   
-
 
 
 
