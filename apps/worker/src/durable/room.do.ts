@@ -1,13 +1,10 @@
 // edgeroom/apps/worker/src/durable/room.do.ts
 import { DurableObject } from "cloudflare:workers";
-import { WsHelloSchema } from "@edgeroom/shared";
+import { WsHelloSchema, WsServerMessageSchema } from "@edgeroom/shared";
 import type { Presence, WsServerMessage } from "@edgeroom/shared";
-import { WsServerMessageSchema } from "@edgeroom/shared";
 import type { Bindings } from "../types";
 
 export class RoomDurableObject extends DurableObject<Bindings> {
-  private sockets = new Map<WebSocket, Presence>();
-
   constructor(ctx: DurableObjectState, env: Bindings) {
     super(ctx, env);
   }
@@ -64,28 +61,37 @@ export class RoomDurableObject extends DurableObject<Bindings> {
     const client = pair[0];
     const server = pair[1];
 
-    server.accept();
-
+    this.ctx.acceptWebSocket(server);
     this.trackPending(server);
     this.send(server, { kind: "presence", users: this.currentUsers() });
-
-    server.addEventListener("message", (evt) => this.onMessage(server, evt));
-    server.addEventListener("close", () => this.onClose(server));
-    server.addEventListener("error", () => this.onClose(server));
 
     return new Response(null, { status: 101, webSocket: client });
   }
 
   private trackPending(ws: WebSocket) {
-    this.sockets.set(ws, { userId: "pending", displayName: "Pending" });
+    ws.serializeAttachment({ userId: "pending", displayName: "Pending" });
   }
 
-  private onMessage(ws: WebSocket, evt: MessageEvent) {
+  private getPresence(ws: WebSocket): Presence | null {
     try {
-      const raw = typeof evt.data === "string" ? evt.data : "";
+      const data = ws.deserializeAttachment() as Presence | null;
+      if (!data || typeof data.userId !== "string") return null;
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+    const raw = typeof message === "string" ? message : "";
+    this.onMessage(ws, raw);
+  }
+
+  private onMessage(ws: WebSocket, raw: string) {
+    try {
       const json = JSON.parse(raw);
 
-      const current = this.sockets.get(ws);
+      const current = this.getPresence(ws);
       const isPending = !current || current.userId === "pending";
       if (!isPending) {
         this.send(ws, { kind: "error", message: "Already joined" });
@@ -101,15 +107,18 @@ export class RoomDurableObject extends DurableObject<Bindings> {
         return;
       }
 
-      this.sockets.set(ws, parsed.data.user);
+      ws.serializeAttachment(parsed.data.user);
       this.broadcastPresence();
     } catch {
       this.send(ws, { kind: "error", message: "Bad message format (expected JSON)" });
     }
   }
 
-  private onClose(ws: WebSocket) {
-    this.sockets.delete(ws);
+  webSocketClose(_ws: WebSocket) {
+    this.broadcastPresence();
+  }
+
+  webSocketError(_ws: WebSocket) {
     this.broadcastPresence();
   }
 
@@ -122,7 +131,7 @@ export class RoomDurableObject extends DurableObject<Bindings> {
 
   private broadcast(msg: WsServerMessage) {
     const data = JSON.stringify(msg);
-    for (const ws of this.sockets.keys()) {
+    for (const ws of this.ctx.getWebSockets()) {
       try {
         ws.send(data);
       } catch {
@@ -133,7 +142,9 @@ export class RoomDurableObject extends DurableObject<Bindings> {
 
   private currentUsers(): Presence[] {
     const byUserId = new Map<string, Presence>();
-    for (const p of this.sockets.values()) {
+    for (const ws of this.ctx.getWebSockets()) {
+      const p = this.getPresence(ws);
+      if (!p) continue;
       if (p.userId === "pending") continue;
       if (!byUserId.has(p.userId)) byUserId.set(p.userId, p);
     }
