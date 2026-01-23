@@ -1,6 +1,7 @@
 // edgeroom/apps/worker/src/handlers/rooms/tasks.ts
 import { CreateTaskSchema, UpdateTaskSchema } from "@edgeroom/shared";
 import { errorResponse, zodIssues } from "../../utils/http";
+import { logger } from "../../utils/logger";
 import { broadcastToRoom } from "../../utils/roomDo";
 import { createTask, listTasks, updateTask } from "../../services/tasksService";
 import type { Ctx } from "./helpers";
@@ -40,6 +41,11 @@ export async function createTaskHandler(c: Ctx) {
   const task = await createTask(c.env, roomId, parsed.data);
   await broadcastToRoom(c.env, roomId, { kind: "task:created", task });
 
+  logger({
+    kind: "task:created",
+    roomId,
+    taskId: task.id,
+  });
   return c.json(task, 201);
 }
 
@@ -66,5 +72,11 @@ export async function updateTaskHandler(c: Ctx) {
 
   await broadcastToRoom(c.env, roomId, { kind: "task:updated", task: updated });
 
+  logger({
+    kind: "task:updated",
+    roomId,
+    taskId: updated.id,
+    status: updated.status,
+  });
   return c.json(updated);
 }

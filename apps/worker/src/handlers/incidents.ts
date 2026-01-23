@@ -4,6 +4,7 @@ import type { Bindings } from "../types";
 import { IncidentTriggerSchema, IncidentCreateSchema, IncidentUpdateSchema } from "@edgeroom/shared";
 
 import { errorResponse, zodIssues } from "../utils/http";
+import { logger } from "../utils/logger";
 import { parseLimit, parseOffset } from "../utils/request";
 
 import { triggerIncident, listIncidents, getIncidentByKey, updateIncidentStatus } from "../services/incidentsService";
@@ -58,6 +59,12 @@ export async function triggerIncidentHandler(c: Ctx) {
   }
 
   if (result.created) {
+    logger({
+      kind: "incident:triggered",
+      incidentKey: parsed.data.incidentKey,
+      roomId: result.roomId,
+      meta: { created: true },
+    });
     return c.json(
       {
         created: true,
@@ -69,6 +76,12 @@ export async function triggerIncidentHandler(c: Ctx) {
     );
   }
 
+  logger({
+    kind: "incident:triggered",
+    incidentKey: parsed.data.incidentKey,
+    roomId: result.roomId,
+    meta: { created: false },
+  });
   return c.json(
     {
       created: false,
@@ -112,6 +125,11 @@ export async function createIncidentHandler(c: Ctx) {
     return errorResponse(c, 500, "INTERNAL_ERROR", "Room not found for incident");
   }
 
+  logger({
+    kind: "incident:created",
+    incidentKey,
+    roomId: result.roomId,
+  });
   return c.json(
     {
       created: true,
@@ -139,5 +157,11 @@ export async function updateIncidentHandler(c: Ctx) {
   const updated = await updateIncidentStatus(c.env, incidentKey, parsed.data.status);
   if (!updated) return errorResponse(c, 404, "NOT_FOUND", "Incident not found");
 
+  logger({
+    kind: "incident:status_updated",
+    incidentKey,
+    status: updated.status,
+    meta: { resolvedAt: updated.resolvedAt ?? null },
+  });
   return c.json(updated);
 }

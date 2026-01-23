@@ -1,6 +1,7 @@
 // edgeroom/apps/worker/src/handlers/rooms/messages.ts
 import { CreateChatMessageSchema } from "@edgeroom/shared";
 import { errorResponse, zodIssues } from "../../utils/http";
+import { logger } from "../../utils/logger";
 import { parseLimit } from "../../utils/request";
 import { broadcastToRoom } from "../../utils/roomDo";
 import { createMessage, listMessages } from "../../services/messagesService";
@@ -43,5 +44,10 @@ export async function createMessageHandler(c: Ctx) {
   const msg = await createMessage(c.env, roomId, parsed.data);
   await broadcastToRoom(c.env, roomId, { kind: "chat:message", message: msg });
 
+  logger({
+    kind: "chat:message",
+    roomId,
+    messageId: msg.id,
+  });
   return c.json(msg, 201);
 }
