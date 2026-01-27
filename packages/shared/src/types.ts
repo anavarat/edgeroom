@@ -2,18 +2,31 @@
 import { z } from "zod";
 
 import { RoomSchema, RoomEventSchema, TaskSchema, ChatMessageSchema } from "./domainSchemas";
+import { PresenceSchema, IncidentStatusSchema } from "./commonSchemas";
 import {
-  PresenceSchema,
   CreateRoomSchema,
   CreateEventSchema,
   CreateTaskSchema,
   UpdateTaskSchema,
   IncidentTriggerSchema,
   IncidentCreateSchema,
-  IncidentStatusSchema,
   IncidentUpdateSchema,
   CreateChatMessageSchema,
-} from "./schemas";
+} from "./apiSchemas";
+import {
+  IncidentListItemSchema,
+  IncidentDetailSchema,
+  IncidentListResponseSchema,
+  IncidentTriggerResponseSchema,
+  IncidentCreateResponseSchema,
+  IncidentUpdateResponseSchema,
+  RoomsListResponseSchema,
+  RoomStateResponseSchema,
+  EventsListResponseSchema,
+  TasksListResponseSchema,
+  MessagesListResponseSchema,
+  ErrorEnvelopeSchema,
+} from "./responseSchemas";
 import { WsHelloSchema } from "./ws/clientMessages";
 import { WsServerMessageSchema } from "./ws/serverMessages";
 
@@ -33,13 +46,28 @@ export type IncidentStatus = z.infer<typeof IncidentStatusSchema>;
 export type IncidentUpdateInput = z.infer<typeof IncidentUpdateSchema>;
 export type CreateChatMessageInput = z.infer<typeof CreateChatMessageSchema>;
 
+export type IncidentListItem = z.infer<typeof IncidentListItemSchema>;
+export type IncidentDetail = z.infer<typeof IncidentDetailSchema>;
+
+export type IncidentListResponse = z.infer<typeof IncidentListResponseSchema>;
+export type IncidentTriggerResponse = z.infer<typeof IncidentTriggerResponseSchema>;
+export type IncidentCreateResponse = z.infer<typeof IncidentCreateResponseSchema>;
+export type IncidentUpdateResponse = z.infer<typeof IncidentUpdateResponseSchema>;
+
+export type RoomsListResponse = z.infer<typeof RoomsListResponseSchema>;
+export type RoomStateResponse = z.infer<typeof RoomStateResponseSchema>;
+export type EventsListResponse = z.infer<typeof EventsListResponseSchema>;
+export type TasksListResponse = z.infer<typeof TasksListResponseSchema>;
+export type MessagesListResponse = z.infer<typeof MessagesListResponseSchema>;
+
+export type SuccessEnvelope<T> = { success: true; data: T };
+export type ErrorEnvelope = z.infer<typeof ErrorEnvelopeSchema>;
 
 export type WsClientHello = z.infer<typeof WsHelloSchema>;
 export type WsServerMessage = z.infer<typeof WsServerMessageSchema>;
 
 
   
-
 
 
 

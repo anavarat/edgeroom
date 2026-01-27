@@ -1,6 +1,6 @@
 // @edgeroom/shared/ws/serverMessages.ts
 import { z } from "zod";
-import { PresenceSchema } from "../schemas";
+import { PresenceSchema } from "../commonSchemas";
 import { RoomEventSchema, TaskSchema, ChatMessageSchema } from "../domainSchemas";
 
 export const PresenceMsgSchema = z.object({

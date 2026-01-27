@@ -1,6 +1,6 @@
 // edgeroom/apps/worker/src/handlers/rooms/tasks.ts
 import { CreateTaskSchema, UpdateTaskSchema } from "@edgeroom/shared";
-import { errorResponse, zodIssues } from "../../utils/http";
+import { errorResponse, successResponse, zodIssues } from "../../utils/http";
 import { logger } from "../../utils/logger";
 import { broadcastToRoom } from "../../utils/roomDo";
 import { createTask, listTasks, updateTask } from "../../services/tasksService";
@@ -18,7 +18,7 @@ export async function listTasksHandler(c: Ctx) {
   if (!r.ok) return r.res;
 
   const tasks = await listTasks(c.env, roomId);
-  return c.json({ tasks });
+  return successResponse(c, { tasks });
 }
 
 /**
@@ -46,7 +46,7 @@ export async function createTaskHandler(c: Ctx) {
     roomId,
     taskId: task.id,
   });
-  return c.json(task, 201);
+  return successResponse(c, task, 201);
 }
 
 /**
@@ -78,5 +78,5 @@ export async function updateTaskHandler(c: Ctx) {
     taskId: updated.id,
     status: updated.status,
   });
-  return c.json(updated);
+  return successResponse(c, updated);
 }

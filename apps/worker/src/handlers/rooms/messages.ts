@@ -1,6 +1,6 @@
 // edgeroom/apps/worker/src/handlers/rooms/messages.ts
 import { CreateChatMessageSchema } from "@edgeroom/shared";
-import { errorResponse, zodIssues } from "../../utils/http";
+import { errorResponse, successResponse, zodIssues } from "../../utils/http";
 import { logger } from "../../utils/logger";
 import { parseLimit } from "../../utils/request";
 import { broadcastToRoom } from "../../utils/roomDo";
@@ -21,7 +21,7 @@ export async function listMessagesHandler(c: Ctx) {
   const safeLimit = parseLimit(c.req.query("limit"), 200);
   const messages = await listMessages(c.env, roomId, safeLimit);
 
-  return c.json({ messages });
+  return successResponse(c, { messages });
 }
 
 /**
@@ -49,5 +49,5 @@ export async function createMessageHandler(c: Ctx) {
     roomId,
     messageId: msg.id,
   });
-  return c.json(msg, 201);
+  return successResponse(c, msg, 201);
 }

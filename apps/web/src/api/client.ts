@@ -24,6 +24,10 @@ async function parseJsonSafely(response: Response): Promise<unknown> {
   }
 }
 
+type ApiEnvelope<T> =
+  | { success: true; data: T }
+  | { success: false; error: ApiError & { code?: string } };
+
 export async function requestJson<T>(
   input: RequestInfo | URL,
   init?: RequestInit
@@ -41,8 +45,9 @@ export async function requestJson<T>(
     ...init,
   });
 
+  const body = await parseJsonSafely(response);
+
   if (!response.ok) {
-    const body = await parseJsonSafely(response);
     const message =
       typeof body === "object" && body && "error" in body
         ? String((body as { error?: ApiError }).error?.message ?? "Request failed")
@@ -50,5 +55,17 @@ export async function requestJson<T>(
     throw new HttpError(response.status, message, body);
   }
 
-  return (await response.json()) as T;
+  if (typeof body === "object" && body && "success" in body) {
+    const envelope = body as ApiEnvelope<T>;
+    if (envelope.success) {
+      return envelope.data;
+    }
+    throw new HttpError(
+      response.status,
+      envelope.error.message ?? "Request failed",
+      envelope
+    );
+  }
+
+  return body as T;
 }

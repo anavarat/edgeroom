@@ -1,5 +1,6 @@
 // edgeroom/apps/worker/src/handlers/rooms/state.ts
 import { parseLimit } from "../../utils/request";
+import { successResponse } from "../../utils/http";
 import { listEvents } from "../../services/eventsService";
 import { listTasks } from "../../services/tasksService";
 import { listMessages } from "../../services/messagesService";
@@ -26,5 +27,5 @@ export async function getRoomStateHandler(c: Ctx) {
     listMessages(c.env, roomId, safeMessagesLimit),
   ]);
 
-  return c.json({ room: r.room, events, tasks, messages });
+  return successResponse(c, { room: r.room, events, tasks, messages });
 }

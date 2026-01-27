@@ -3,7 +3,7 @@ import type { Bindings } from "../types";
 
 import { IncidentTriggerSchema, IncidentCreateSchema, IncidentUpdateSchema } from "@edgeroom/shared";
 
-import { errorResponse, zodIssues } from "../utils/http";
+import { errorResponse, successResponse, zodIssues } from "../utils/http";
 import { logger } from "../utils/logger";
 import { parseLimit, parseOffset } from "../utils/request";
 
@@ -22,7 +22,7 @@ export async function listIncidentsHandler(c: Ctx) {
   const offset = parseOffset(c.req.query("offset"), 0, 0);
 
   const incidents = await listIncidents(c.env, limit, offset);
-  return c.json({ incidents, limit, offset });
+  return successResponse(c, { incidents, limit, offset });
 }
 
 /**
@@ -35,7 +35,7 @@ export async function getIncidentDetailHandler(c: Ctx) {
   const detail = await getIncidentByKey(c.env, incidentKey);
   if (!detail) return errorResponse(c, 404, "NOT_FOUND", "Incident not found");
 
-  return c.json(detail);
+  return successResponse(c, detail);
 }
 
 /**
@@ -65,7 +65,8 @@ export async function triggerIncidentHandler(c: Ctx) {
       roomId: result.roomId,
       meta: { created: true },
     });
-    return c.json(
+    return successResponse(
+      c,
       {
         created: true,
         incidentKey: parsed.data.incidentKey,
@@ -82,14 +83,11 @@ export async function triggerIncidentHandler(c: Ctx) {
     roomId: result.roomId,
     meta: { created: false },
   });
-  return c.json(
-    {
-      created: false,
-      incidentKey: parsed.data.incidentKey,
-      room,
-    },
-    200
-  );
+  return successResponse(c, {
+    created: false,
+    incidentKey: parsed.data.incidentKey,
+    room,
+  });
 }
 
 /**
@@ -130,7 +128,8 @@ export async function createIncidentHandler(c: Ctx) {
     incidentKey,
     roomId: result.roomId,
   });
-  return c.json(
+  return successResponse(
+    c,
     {
       created: true,
       incidentKey,
@@ -163,5 +162,5 @@ export async function updateIncidentHandler(c: Ctx) {
     status: updated.status,
     meta: { resolvedAt: updated.resolvedAt ?? null },
   });
-  return c.json(updated);
+  return successResponse(c, updated);
 }

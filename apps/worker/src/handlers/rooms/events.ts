@@ -1,6 +1,6 @@
 // edgeroom/apps/worker/src/handlers/rooms/events.ts
 import { CreateEventSchema } from "@edgeroom/shared";
-import { errorResponse, zodIssues } from "../../utils/http";
+import { errorResponse, successResponse, zodIssues } from "../../utils/http";
 import { logger } from "../../utils/logger";
 import { broadcastToRoom } from "../../utils/roomDo";
 import { createEvent, listEvents } from "../../services/eventsService";
@@ -18,7 +18,7 @@ export async function listEventsHandler(c: Ctx) {
   if (!r.ok) return r.res;
 
   const events = await listEvents(c.env, roomId);
-  return c.json({ events });
+  return successResponse(c, { events });
 }
 
 /**
@@ -46,5 +46,5 @@ export async function createEventHandler(c: Ctx) {
     roomId,
     eventId: event.id,
   });
-  return c.json(event, 201);
+  return successResponse(c, event, 201);
 }
