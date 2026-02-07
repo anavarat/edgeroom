@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import Box from "@mui/material/Box";
-import CssBaseline from "@mui/material/CssBaseline";
 import Divider from "@mui/material/Divider";
 import Drawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
@@ -157,8 +156,6 @@ export function AppShell({ children }: AppShellProps) {
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
-      <CssBaseline />
-
       {/* LEFT DRAWER */}
       <Box
         component="nav"
